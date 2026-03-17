@@ -1,3 +1,5 @@
+# Personal Note
+**I made this for me, it was all scatred around mutlile differnt projects, i tried to bundle it as best i can, take it, use it, change it, do whatever, it's yours, if you want me to add soemthing or have a cool idea, reach out or soemthing, do a PR, have fun and go make your games a reality!**
 # Godot Kit
 
 **AI-powered Godot 4.x development toolkit**

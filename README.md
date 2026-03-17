@@ -8,6 +8,7 @@
 [![Godot 4.x](https://img.shields.io/badge/Godot-4.x-blue.svg)](https://godotengine.org/)
 [![Skills: 9](https://img.shields.io/badge/Skills-9-green.svg)](#skills-reference)
 [![MCP Servers: 4](https://img.shields.io/badge/MCP_Servers-4-orange.svg)](#mcp-servers)
+[![Docs](https://img.shields.io/badge/Docs-GitHub_Pages-blue.svg)](https://sufficientdaikon.github.io/godot-kit/)
 
 Godot Kit is a comprehensive AI skill bundle for Godot 4.x game development. It is built for game developers who use AI coding assistants -- Claude Code, GitHub Copilot, Antigravity, or any MCP-compatible tool. You get expert GDScript patterns, debugging knowledge, UI systems, roguelike blueprints, particle guides, and 4 MCP servers that give your AI assistant runtime access to the Godot editor, the asset library, a local knowledge index, and editor logs.
 

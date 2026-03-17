@@ -1,0 +1,3 @@
+[submodule "mcp-servers/gopeak-godot-mcp"]
+	path = mcp-servers/gopeak-godot-mcp
+	url = https://github.com/HaD0Yun/Gopeak-godot-mcp.git

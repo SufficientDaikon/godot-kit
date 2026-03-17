@@ -1,0 +1,37 @@
+name: MCP Verification
+
+on:
+  push:
+    paths:
+      - ".vscode/**"
+      - "verify_mcp_setup.ps1"
+      - ".github/prompts/**"
+      - ".github/copilot-instructions.md"
+      - "docs/**"
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install fastmcp httpx
+      - name: Run MCP verify script
+        shell: pwsh
+        run: pwsh -ExecutionPolicy Bypass -File verify_mcp_setup.ps1
+
+      - name: Index docs if present
+        shell: pwsh
+        run: |
+          if (Test-Path .docs) {
+              Write-Host "Indexing Godot docs..."
+              python kscript.py index-docs --source .docs/godot --output .rag/godot.json
+              Write-Host "Indexing GDScript docs..."
+              python kscript.py index-docs --source .docs/gdscript --output .rag/gdscript.json
+          } else {
+              Write-Host "No .docs directory; skipping index"
+          }

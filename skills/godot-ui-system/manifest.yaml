@@ -1,0 +1,11 @@
+name: godot-ui-system
+version: 1.0.0
+description: "Design system and UI construction patterns for Godot 4.x games. Use when creating or modifying UI scenes, HUD elements, panels, buttons, menus, overlays, popups, or tooltips."
+author: ""
+license: MIT
+platforms: [claude-code, copilot-cli, cursor, windsurf, antigravity]
+tags: ["godot", "game-dev", "gdscript", "ui", "design-system", "hud"]
+triggers:
+  keywords: ["UI", "theme", "HUD", "menu", "button", "panel", "design system", "style", "overlay", "popup", "tooltip", "tween"]
+  patterns: ["godot ui", "game ui", "hud design", "ui scene"]
+priority: P2

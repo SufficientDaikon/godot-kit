@@ -1,0 +1,11 @@
+name: godot-gdscript-patterns
+version: 1.0.0
+description: "Master Godot 4 GDScript patterns including signals, scenes, state machines, and optimization. Use when building Godot games, implementing game systems, or learning GDScript best practices."
+author: ""
+license: MIT
+platforms: [claude-code, copilot-cli, cursor, windsurf, antigravity]
+tags: ["godot", "game-dev", "gdscript", "patterns", "state-machine", "architecture"]
+triggers:
+  keywords: ["state machine", "inventory", "save system", "object pooling", "scene management", "component system", "observer pattern", "singleton", "command pattern"]
+  patterns: ["game mechanic", "gdscript pattern", "game system", "game architecture"]
+priority: P2

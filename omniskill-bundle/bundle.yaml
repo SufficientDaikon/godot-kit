@@ -1,0 +1,37 @@
+name: godot-kit
+version: 1.0.0
+description: "Comprehensive Godot 4.x game development toolkit with GDScript mastery, debugging, UI systems, roguelike patterns, particle effects, and MCP integration"
+author: ""
+skills:
+  - godot-best-practices
+  - godot-debugging
+  - godot-gdscript-mastery
+  - godot-gdscript-patterns
+  - godot-genre-roguelike
+  - godot-particles
+  - godot-ui-system
+  - mcp-server-index
+meta-skill: omega-gdscript-expert
+dependencies: []
+conflict-resolution:
+  - when: "Code review or establishing project standards"
+    prefer: godot-gdscript-mastery
+    reason: "Focuses on static typing, signal architecture, and code quality patterns"
+  - when: "Fixing errors, crashes, or unexpected behavior"
+    prefer: godot-debugging
+    reason: "Expert in error interpretation and troubleshooting techniques"
+  - when: "Creating visual effects or particle systems"
+    prefer: godot-particles
+    reason: "Specialized in GPU particle systems and ParticleProcessMaterial"
+  - when: "Learning GDScript or implementing game mechanics"
+    prefer: godot-gdscript-patterns
+    reason: "Comprehensive patterns for signals, state machines, and game systems"
+  - when: "Building roguelike or roguelite game systems"
+    prefer: godot-genre-roguelike
+    reason: "Specialized in procedural generation, permadeath, meta-progression, and loot systems"
+  - when: "Creating or modifying UI scenes, HUD, menus, or overlays"
+    prefer: godot-ui-system
+    reason: "Design system for consistent UI construction with themes, tweens, and styling"
+  - when: "Routing MCP tool calls or checking available servers"
+    prefer: mcp-server-index
+    reason: "Registry of all configured MCP servers and dispatch rules"

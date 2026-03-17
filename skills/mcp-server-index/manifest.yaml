@@ -1,0 +1,11 @@
+name: mcp-server-index
+version: 1.0.0
+description: "RAG-indexed registry of configured MCP servers, available tools, and dispatch rules for Godot development workflows."
+author: ""
+license: MIT
+platforms: [claude-code, copilot-cli, cursor, windsurf, antigravity]
+tags: ["godot", "game-dev", "mcp", "integration", "model-context-protocol"]
+triggers:
+  keywords: ["mcp", "gopeak", "context7", "godot-asset-library", "kscript-knowledge", "editor-logs", "ragx-aipm"]
+  patterns: ["mcp server", "mcp routing", "tool dispatch"]
+priority: P3

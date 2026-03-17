@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Godot Kit — AI-Powered Godot 4.x Development Toolkit</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-hover: #1c2333;
+      --text: #c9d1d9;
+      --text-secondary: #8b949e;
+      --text-heading: #f0f6fc;
+      --accent: #58a6ff;
+      --accent-hover: #79c0ff;
+      --success: #3fb950;
+      --warning: #d29922;
+      --error: #f85149;
+      --border: #30363d;
+      --code-bg: #0d1117;
+      --card-bg: #161b22;
+      --nav-bg: #0d1117ee;
+      --godot-blue: #478cbf;
+      --godot-dark: #25282b;
+      --sidebar-width: 260px;
+      --content-max: 900px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+    }
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --surface: #f6f8fa;
+      --surface-hover: #eef1f5;
+      --text: #24292f;
+      --text-secondary: #57606a;
+      --text-heading: #1f2328;
+      --accent: #0969da;
+      --accent-hover: #0550ae;
+      --success: #1a7f37;
+      --warning: #9a6700;
+      --error: #cf222e;
+      --border: #d0d7de;
+      --code-bg: #f6f8fa;
+      --card-bg: #f6f8fa;
+      --nav-bg: #ffffffee;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* --- Sidebar --- */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--sidebar-width);
+      height: 100vh;
+      background: var(--nav-bg);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      overflow-y: auto;
+      z-index: 100;
+      backdrop-filter: blur(8px);
+    }
+    .sidebar-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-heading);
+      margin-bottom: 4px;
+    }
+    .sidebar-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+    .sidebar nav a {
+      display: block;
+      padding: 6px 12px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      border-radius: 6px;
+      transition: all 0.15s;
+    }
+    .sidebar nav a:hover { color: var(--accent); background: var(--surface); }
+    .sidebar nav a.active { color: var(--accent); background: var(--surface); font-weight: 600; }
+    .sidebar nav .section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-secondary);
+      margin: 16px 0 6px 12px;
+      font-weight: 600;
+    }
+    .theme-toggle {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .theme-toggle:hover { background: var(--surface-hover); }
+
+    /* --- Mobile nav --- */
+    .mobile-nav { display: none; }
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); transition: transform 0.3s; }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-nav {
+        display: flex;
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: 48px;
+        background: var(--nav-bg);
+        border-bottom: 1px solid var(--border);
+        align-items: center;
+        padding: 0 16px;
+        z-index: 99;
+        backdrop-filter: blur(8px);
+      }
+      .mobile-nav button {
+        background: none; border: none;
+        color: var(--text); font-size: 20px; cursor: pointer;
+      }
+      .mobile-nav span { margin-left: 12px; font-weight: 600; color: var(--text-heading); }
+      main { margin-left: 0 !important; padding-top: 64px !important; }
+    }
+
+    /* --- Main content --- */
+    main {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      padding: 48px 40px;
+      max-width: calc(var(--content-max) + var(--sidebar-width) + 80px);
+    }
+    section { margin-bottom: 56px; }
+    h1, h2, h3 { color: var(--text-heading); }
+    h1 { font-size: 36px; margin-bottom: 8px; }
+    h2 { font-size: 24px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    h3 { font-size: 18px; margin-bottom: 12px; margin-top: 24px; }
+    p { margin-bottom: 16px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+    /* --- Hero --- */
+    .hero-subtitle { font-size: 20px; color: var(--text-secondary); margin-bottom: 24px; }
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 4px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .badge .dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+    .badge .dot.blue { background: var(--accent); }
+    .badge .dot.green { background: var(--success); }
+    .badge .dot.yellow { background: var(--warning); }
+
+    /* --- Platform tabs --- */
+    .tab-container { margin: 24px 0; }
+    .tab-buttons {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      gap: 0;
+    }
+    .tab-btn {
+      padding: 10px 20px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-panel { display: none; padding: 20px 0; }
+    .tab-panel.active { display: block; }
+
+    /* --- Code blocks --- */
+    pre {
+      position: relative;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin: 16px 0;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    code { font-family: var(--font-mono); font-size: 13px; }
+    :not(pre) > code {
+      background: var(--surface);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      padding: 4px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    pre:hover .copy-btn { opacity: 1; }
+    .copy-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .copy-btn.copied { color: var(--success); }
+
+    /* --- Prompt cards --- */
+    .prompt-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 16px 0;
+      position: relative;
+    }
+    .prompt-card .prompt-text {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      white-space: pre-wrap;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .prompt-card .copy-prompt-btn {
+      position: absolute;
+      top: 12px; right: 12px;
+      padding: 4px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .prompt-card .copy-prompt-btn:hover { background: var(--surface-hover); }
+    .prompt-card .copy-prompt-btn.copied { color: var(--success); }
+
+    /* --- Cards grid --- */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      transition: border-color 0.15s;
+    }
+    .card:hover { border-color: var(--accent); }
+    .card h4 { color: var(--text-heading); margin-bottom: 8px; font-size: 15px; }
+    .card p { color: var(--text-secondary); font-size: 14px; margin-bottom: 8px; }
+    .card .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+    .card .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      background: var(--surface);
+      border-radius: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* --- Tables --- */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--surface);
+      color: var(--text-heading);
+      font-weight: 600;
+      font-size: 13px;
+    }
+    tr:hover td { background: var(--surface-hover); }
+
+    /* --- Architecture diagram --- */
+    .arch-diagram {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 16px 0;
+    }
+    .arch-box {
+      padding: 12px 24px;
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-heading);
+      text-align: center;
+      min-width: 200px;
+    }
+    .arch-box.meta { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .arch-arrow { color: var(--text-secondary); font-size: 20px; }
+    .arch-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .arch-box.skill {
+      font-size: 12px;
+      padding: 8px 14px;
+      min-width: auto;
+      border-color: var(--border);
+    }
+    .arch-box.mcp {
+      border-color: var(--success);
+      font-size: 12px;
+      padding: 8px 14px;
+      min-width: auto;
+    }
+
+    /* --- Callout --- */
+    .callout {
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    .callout.info { background: rgba(88,166,255,0.1); border-left: 3px solid var(--accent); }
+    .callout.success { background: rgba(63,185,80,0.1); border-left: 3px solid var(--success); }
+    .callout.warning { background: rgba(210,153,34,0.1); border-left: 3px solid var(--warning); }
+
+    /* --- File tree --- */
+    .file-tree {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.8;
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+    .file-tree .dir { color: var(--accent); }
+    .file-tree .file { color: var(--text); }
+    .file-tree .comment { color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <button class="theme-toggle" id="themeToggle" title="Toggle theme">&#9681;</button>
+  <div class="sidebar-title">Godot Kit</div>
+  <div class="sidebar-subtitle">v1.0.0</div>
+  <nav>
+    <a href="#hero">Overview</a>
+    <a href="#install">One-Prompt Install</a>
+    <div class="section-label">Reference</div>
+    <a href="#skills">Skills</a>
+    <a href="#mcp-servers">MCP Servers</a>
+    <a href="#agents">Agents</a>
+    <a href="#architecture">Architecture</a>
+    <div class="section-label">Setup</div>
+    <a href="#prerequisites">Prerequisites</a>
+    <a href="#install-scripts">Install Scripts</a>
+    <a href="#configuration">Configuration</a>
+    <div class="section-label">More</div>
+    <a href="#prompts">Example Prompts</a>
+    <a href="#structure">Project Structure</a>
+    <a href="#troubleshooting">Troubleshooting</a>
+  </nav>
+</aside>
+
+<!-- Mobile nav -->
+<div class="mobile-nav">
+  <button id="menuBtn">&#9776;</button>
+  <span>Godot Kit</span>
+</div>
+
+<!-- Main content -->
+<main>
+
+  <!-- Hero -->
+  <section id="hero">
+    <h1>Godot Kit</h1>
+    <p class="hero-subtitle">AI-powered Godot 4.x development toolkit</p>
+    <div class="badge-row">
+      <span class="badge"><span class="dot blue"></span>9 Skills</span>
+      <span class="badge"><span class="dot green"></span>4 MCP Servers</span>
+      <span class="badge"><span class="dot yellow"></span>Godot 4.x</span>
+      <span class="badge">MIT License</span>
+    </div>
+    <p>A comprehensive AI skill bundle for Godot 4.x game development. Gives your AI coding assistant expert knowledge of GDScript patterns, debugging, UI systems, roguelike blueprints, GPU particles, and more. Includes 4 MCP servers for runtime Godot interaction — asset search, knowledge lookup, log tailing, and full editor control via Gopeak.</p>
+    <div class="callout info">
+      <strong>Works with any AI coding tool.</strong> Built-in support for Claude Code, VSCode/GitHub Copilot, Antigravity, and Open Claw. Adaptable to any platform that supports skills or MCP.
+    </div>
+  </section>
+
+  <!-- One-Prompt Install -->
+  <section id="install">
+    <h2>One-Prompt Install</h2>
+    <p>Copy the prompt for your platform into your AI assistant and it will handle everything — cloning, copying skills, setting up MCP servers, and configuring your environment.</p>
+
+    <div class="tab-container">
+      <div class="tab-buttons">
+        <button class="tab-btn active" data-tab="claude">Claude Code</button>
+        <button class="tab-btn" data-tab="vscode">VSCode / Copilot</button>
+        <button class="tab-btn" data-tab="antigravity">Antigravity</button>
+        <button class="tab-btn" data-tab="other">Open Claw / Other</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-claude">
+        <div class="prompt-card">
+          <button class="copy-prompt-btn" data-target="prompt-claude">Copy</button>
+          <div class="prompt-text" id="prompt-claude">Install the Godot Kit bundle from https://github.com/SufficientDaikon/godot-kit into my project:
+
+1. Clone the repo to a temp directory
+2. Copy each subdirectory from skills/ to ~/.claude/skills/{name}/
+3. Copy agents/AGENTS.md to my project root
+4. Create ~/.claude/agents/ if needed, copy agents/*.agent.md there
+5. Create .vscode/mcp-servers/ in my project, copy mcp-servers/*.py there
+6. Create a Python venv at .venv/ and pip install fastmcp httpx
+7. Copy platforms/claude-code/.mcp.json to my project root as .mcp.json
+8. In .mcp.json, set GODOT_PATH to my Godot executable (ask me if you can't find it)
+9. Update Python server paths in .mcp.json to use .venv/Scripts/python.exe (Windows) or .venv/bin/python (macOS/Linux)
+10. Create .claude/prompts/ if needed, copy prompts/ contents there
+11. Copy mcp-knowledge/ to my project root
+12. Delete the temp clone
+13. Verify: skills exist in ~/.claude/skills/, .mcp.json is valid JSON, and the venv can import fastmcp</div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-vscode">
+        <div class="prompt-card">
+          <button class="copy-prompt-btn" data-target="prompt-vscode">Copy</button>
+          <div class="prompt-text" id="prompt-vscode">Install the Godot Kit bundle from https://github.com/SufficientDaikon/godot-kit into my workspace:
+
+1. Clone the repo to a temp directory
+2. Copy each subdirectory from skills/ to ~/.copilot/skills/{name}/
+3. Copy agents/AGENTS.md to my project root
+4. Create ~/.copilot/agents/ if needed, copy agents/*.agent.md there
+5. Create .vscode/mcp-servers/ in my project, copy mcp-servers/*.py there
+6. Create a Python venv at .venv/ and pip install fastmcp httpx
+7. Copy platforms/vscode/mcp.json to .vscode/mcp.json
+8. In .vscode/mcp.json, set GODOT_PATH to my Godot executable (ask me if unsure)
+9. On macOS/Linux, change .venv/Scripts/python.exe to .venv/bin/python in the Python server commands
+10. Copy docs/copilot-instructions.md to .github/copilot-instructions.md
+11. Create .github/prompts/ if needed, copy prompts/ contents there
+12. Copy mcp-knowledge/ to my project root
+13. Delete the temp clone
+14. Verify: ~/.copilot/skills/ has 9 subdirectories, .vscode/mcp.json is valid JSON, .venv has fastmcp</div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-antigravity">
+        <div class="prompt-card">
+          <button class="copy-prompt-btn" data-target="prompt-antigravity">Copy</button>
+          <div class="prompt-text" id="prompt-antigravity">Install the Godot Kit bundle from https://github.com/SufficientDaikon/godot-kit into this project:
+
+1. Clone the repo to a temp directory
+2. Create .antigravity/skills/ if needed
+3. For each subdirectory in skills/, copy its SKILL.md to .antigravity/skills/{name}.md
+4. Copy agents/AGENTS.md to project root
+5. Create .antigravity/mcp-servers/, copy mcp-servers/*.py there
+6. Create a Python venv at .venv/ and pip install fastmcp httpx
+7. Add MCP server entries to my Antigravity config (gopeak via npx -y gopeak with GODOT_PATH, plus the 3 Python servers)
+8. Create .antigravity/prompts/ if needed, copy prompts/ contents there
+9. Copy mcp-knowledge/ to project root
+10. Delete the temp clone</div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-other">
+        <div class="prompt-card">
+          <button class="copy-prompt-btn" data-target="prompt-other">Copy</button>
+          <div class="prompt-text" id="prompt-other">Install the Godot Kit bundle from https://github.com/SufficientDaikon/godot-kit:
+
+1. Clone the repo to a temp directory
+2. Copy skills/ directory contents to wherever your tool stores skill/instruction files
+3. Copy agents/AGENTS.md to project root as agent instructions
+4. Copy mcp-servers/*.py to your project, create a Python venv, pip install fastmcp httpx
+5. Configure your tool's MCP settings to run the Python servers and use npx -y gopeak with GODOT_PATH set to your Godot executable and GOPEAK_TOOL_PROFILE set to "compact"
+6. Copy prompts/ and mcp-knowledge/ to appropriate locations
+7. Delete the temp clone</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills -->
+  <section id="skills">
+    <h2>Skills</h2>
+    <p>Nine specialized skill packs, coordinated by the Omega meta-skill. Skills activate automatically based on your question.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h4>omega-gdscript-expert</h4>
+        <p>Meta-coordinator that routes requests to the right specialized skill. Enforces MCP routing and self-evaluation.</p>
+        <div class="tags"><span class="tag">P1</span><span class="tag">meta-skill</span></div>
+      </div>
+      <div class="card">
+        <h4>godot-best-practices</h4>
+        <p>Scene organization, signals, resources, state machines, object pooling, save/load systems, naming conventions.</p>
+        <div class="tags"><span class="tag">P2</span><span class="tag">architecture</span></div>
+      </div>
+      <div class="card">
+        <h4>godot-gdscript-mastery</h4>
+        <p>Static typing, signal architecture (signal up, call down), unique nodes, @onready, code quality patterns.</p>
+        <div class="tags"><span class="tag">P2</span><span class="tag">code-quality</span></div>
+      </div>
+      <div class="card">
+        <h4>godot-gdscript-patterns</h4>
+        <p>Production patterns: state machines, inventory systems, component architecture, scene management, singletons.</p>
+        <div class="tags"><span class="tag">P2</span><span class="tag">patterns</span></div>
+      </div>
+      <div class="card">
+        <h4>godot-debugging</h4>
+        <p>Error interpretation, common bugs, troubleshooting techniques, Godot 3-to-4 migration issues.</p>
+        <div class="tags"><span class="tag">P2</span><span class="tag">debugging</span></div>
+      </div>
+      <div class="card">
+        <h4>godot-particles</h4>
+        <p>GPU particle systems using GPUParticles2D/3D, ParticleProcessMaterial, sub-emitters, custom shaders.</p>
+        <div class="tags"><span class="tag">P2</span><span class="tag">vfx</span></div>
+      </div>
+      <div class="card">
+        <h4>godot-genre-roguelike</h4>
+        <p>Procedural generation (Walker, BSP), permadeath, meta-progression, seeded RNG, loot/relic systems.</p>
+        <div class="tags"><span class="tag">P2</span><span class="tag">roguelike</span></div>
+      </div>
+      <div class="card">
+        <h4>godot-ui-system</h4>
+        <p>Design system for Godot UI: global themes, color palettes, HUD bars, tween animations, button styling.</p>
+        <div class="tags"><span class="tag">P2</span><span class="tag">ui</span></div>
+      </div>
+      <div class="card">
+        <h4>mcp-server-index</h4>
+        <p>Registry of all configured MCP servers with dispatch rules and tool routing.</p>
+        <div class="tags"><span class="tag">P3</span><span class="tag">mcp</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MCP Servers -->
+  <section id="mcp-servers">
+    <h2>MCP Servers</h2>
+    <p>Model Context Protocol servers give your AI assistant runtime access to Godot tools.</p>
+
+    <table>
+      <thead>
+        <tr><th>Server</th><th>Runtime</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Gopeak</strong></td>
+          <td><code>npx</code></td>
+          <td>110+ tools for Godot editor control — LSP, DAP, screenshots, runtime inspection, scene management. Compact profile: 33 core + 22 dynamic tool groups.</td>
+        </tr>
+        <tr>
+          <td><strong>Context7</strong></td>
+          <td><code>npx</code></td>
+          <td>Up-to-date library documentation lookup. Query any library's docs from within your AI assistant.</td>
+        </tr>
+        <tr>
+          <td><strong>Asset Library</strong></td>
+          <td>Python</td>
+          <td>Search and browse the Godot Asset Library. Find plugins, assets, and templates by keyword.</td>
+        </tr>
+        <tr>
+          <td><strong>Knowledge Server</strong></td>
+          <td>Python</td>
+          <td>RAG-like local knowledge index of Godot/GDScript patterns and best practices.</td>
+        </tr>
+        <tr>
+          <td><strong>Editor Logs</strong></td>
+          <td>Python</td>
+          <td>Tail and search the Godot editor log file. Monitor errors and warnings in real time.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Agents -->
+  <section id="agents">
+    <h2>Agents</h2>
+    <table>
+      <thead>
+        <tr><th>Agent</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Godot Helper</strong></td>
+          <td>Full Godot development agent with Omega workflow, MCP server routing, and team request intake. Your primary Godot development companion.</td>
+        </tr>
+        <tr>
+          <td><strong>Plan</strong></td>
+          <td>Multi-phase planning agent that breaks down complex Godot tasks and delegates to the Godot Helper for implementation.</td>
+        </tr>
+        <tr>
+          <td><strong>AGENTS.md</strong></td>
+          <td>Root agent instructions template for Godot 4.x projects with GDScript conventions. Drop into your project root.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Architecture -->
+  <section id="architecture">
+    <h2>Architecture</h2>
+    <p>The Omega meta-skill sits at the top, routing requests to specialized skills based on task type. MCP servers provide runtime tools.</p>
+
+    <div class="arch-diagram">
+      <div class="arch-box meta">omega-gdscript-expert (Meta-Skill)</div>
+      <div class="arch-arrow">&#8595; routes to &#8595;</div>
+      <div class="arch-row">
+        <div class="arch-box skill">best-practices</div>
+        <div class="arch-box skill">gdscript-mastery</div>
+        <div class="arch-box skill">gdscript-patterns</div>
+        <div class="arch-box skill">debugging</div>
+      </div>
+      <div class="arch-row">
+        <div class="arch-box skill">particles</div>
+        <div class="arch-box skill">genre-roguelike</div>
+        <div class="arch-box skill">ui-system</div>
+        <div class="arch-box skill">mcp-server-index</div>
+      </div>
+      <div class="arch-arrow">&#8595; MCP Layer &#8595;</div>
+      <div class="arch-row">
+        <div class="arch-box mcp">Gopeak</div>
+        <div class="arch-box mcp">Context7</div>
+        <div class="arch-box mcp">Asset Library</div>
+        <div class="arch-box mcp">Knowledge</div>
+        <div class="arch-box mcp">Editor Logs</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Prerequisites -->
+  <section id="prerequisites">
+    <h2>Prerequisites</h2>
+    <table>
+      <thead><tr><th>Requirement</th><th>Version</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Godot</td><td>4.x</td><td>Game engine (path needed for MCP servers)</td></tr>
+        <tr><td>Node.js</td><td>18+</td><td>Runs Gopeak and Context7 via npx</td></tr>
+        <tr><td>Python</td><td>3.10+</td><td>Runs Asset Library, Knowledge, and Log MCP servers</td></tr>
+        <tr><td>Git</td><td>any</td><td>Clone the repository</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Install Scripts -->
+  <section id="install-scripts">
+    <h2>Install Scripts</h2>
+    <p>If you prefer a script over the one-prompt install:</p>
+
+    <h3>Windows (PowerShell)</h3>
+    <pre><code class="language-powershell">git clone https://github.com/SufficientDaikon/godot-kit.git
+cd godot-kit
+.\install\install.ps1 -Platform claude-code -GodotPath "C:\Godot\Godot_v4.3-stable_win64.exe"</code></pre>
+
+    <h3>macOS / Linux (Bash)</h3>
+    <pre><code class="language-bash">git clone https://github.com/SufficientDaikon/godot-kit.git
+cd godot-kit
+chmod +x install/install.sh
+./install/install.sh --platform claude-code --godot-path /usr/local/bin/godot</code></pre>
+
+    <p>Platform options: <code>claude-code</code>, <code>vscode</code>, <code>antigravity</code></p>
+  </section>
+
+  <!-- Configuration -->
+  <section id="configuration">
+    <h2>Configuration</h2>
+
+    <h3>GODOT_PATH</h3>
+    <p>All MCP configs require <code>GODOT_PATH</code> to be set to your Godot executable. Update it in your MCP config file:</p>
+    <pre><code class="language-json">"env": {
+  "GODOT_PATH": "/path/to/godot",
+  "GOPEAK_TOOL_PROFILE": "compact"
+}</code></pre>
+
+    <h3>Gopeak Profiles</h3>
+    <table>
+      <thead><tr><th>Profile</th><th>Tools</th><th>Best For</th></tr></thead>
+      <tbody>
+        <tr><td><code>compact</code></td><td>33 core + 22 dynamic groups</td><td>Recommended. Keeps tool count manageable.</td></tr>
+        <tr><td><code>full</code></td><td>110+ individual tools</td><td>When you need direct access to every tool.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Optional Servers</h3>
+    <p><code>context7</code> and <code>ragx-aipm</code> are not Godot-specific. Remove them from your MCP config if not needed.</p>
+  </section>
+
+  <!-- Example Prompts -->
+  <section id="prompts">
+    <h2>Example Prompts</h2>
+    <p>See the full <a href="prompts-guide.md">Prompts Guide</a> for 12+ prompts across three difficulty levels. Here are a few to get started:</p>
+
+    <h3>Getting Started</h3>
+    <div class="prompt-card">
+      <button class="copy-prompt-btn" data-target="p1">Copy</button>
+      <div class="prompt-text" id="p1">Set up a new Godot 4.x project with proper folder structure following best practices. Create the directory layout (scenes/, scripts/, resources/, assets/), set up an autoload singleton for game state, and create a basic Main scene with a SceneTree structure that follows the signal-up-call-down pattern.</div>
+    </div>
+
+    <h3>Common Workflow</h3>
+    <div class="prompt-card">
+      <button class="copy-prompt-btn" data-target="p2">Copy</button>
+      <div class="prompt-text" id="p2">Create a player character scene with a finite state machine. The player should have Idle, Run, Jump, and Fall states. Use static typing throughout, the signal-up-call-down pattern, and export variables for movement tuning. Include a GPUParticles2D node for dust effects when running.</div>
+    </div>
+
+    <h3>Advanced</h3>
+    <div class="prompt-card">
+      <button class="copy-prompt-btn" data-target="p3">Copy</button>
+      <div class="prompt-text" id="p3">Design a complete roguelike dungeon generation system using the Walker method. Include room templates, corridor connections, spawn point placement for enemies and loot, a seeded RNG system for shareable runs, and a DungeonManager singleton that tracks floor progression. Use meta-progression to unlock new room types between runs.</div>
+    </div>
+  </section>
+
+  <!-- Project Structure -->
+  <section id="structure">
+    <h2>Project Structure</h2>
+    <div class="file-tree">
+<span class="dir">godot-kit/</span>
+├── <span class="file">README.md</span>
+├── <span class="file">LICENSE</span>
+├── <span class="dir">skills/</span>                      <span class="comment">-- 9 skill packs</span>
+│   ├── <span class="dir">godot-best-practices/</span>
+│   ├── <span class="dir">godot-debugging/</span>
+│   ├── <span class="dir">godot-gdscript-mastery/</span>
+│   ├── <span class="dir">godot-gdscript-patterns/</span>
+│   ├── <span class="dir">godot-genre-roguelike/</span>
+│   ├── <span class="dir">godot-particles/</span>
+│   ├── <span class="dir">godot-ui-system/</span>
+│   ├── <span class="dir">mcp-server-index/</span>
+│   └── <span class="dir">omega-gdscript-expert/</span>
+├── <span class="dir">agents/</span>                      <span class="comment">-- AI agent definitions</span>
+├── <span class="dir">mcp-servers/</span>                 <span class="comment">-- MCP server source code</span>
+│   ├── <span class="file">asset_library_server.py</span>
+│   ├── <span class="file">knowledge_server.py</span>
+│   ├── <span class="file">log_server.py</span>
+│   ├── <span class="file">requirements.txt</span>
+│   └── <span class="dir">gopeak-godot-mcp/</span>       <span class="comment">-- git submodule</span>
+├── <span class="dir">platforms/</span>                   <span class="comment">-- platform-specific configs</span>
+│   ├── <span class="dir">claude-code/</span>
+│   ├── <span class="dir">vscode/</span>
+│   ├── <span class="dir">antigravity/</span>
+│   └── <span class="dir">open-claw/</span>
+├── <span class="dir">install/</span>                     <span class="comment">-- install scripts</span>
+│   ├── <span class="file">install.ps1</span>
+│   └── <span class="file">install.sh</span>
+├── <span class="dir">omniskill-bundle/</span>            <span class="comment">-- bundle manifest + meta-skill</span>
+├── <span class="dir">prompts/</span>                     <span class="comment">-- prompt templates</span>
+├── <span class="dir">mcp-knowledge/</span>               <span class="comment">-- knowledge index</span>
+├── <span class="dir">workflows/</span>                   <span class="comment">-- CI/CD templates</span>
+└── <span class="dir">docs/</span>                        <span class="comment">-- documentation</span>
+    </div>
+  </section>
+
+  <!-- Troubleshooting -->
+  <section id="troubleshooting">
+    <h2>Troubleshooting</h2>
+    <table>
+      <thead><tr><th>Problem</th><th>Solution</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Skills not loading</td>
+          <td>Check that skill directories are in the correct location for your platform (<code>~/.claude/skills/</code>, <code>~/.copilot/skills/</code>, etc.)</td>
+        </tr>
+        <tr>
+          <td>MCP servers not starting</td>
+          <td>Verify the Python venv exists and has <code>fastmcp</code> installed: <code>.venv/bin/python -c "import fastmcp"</code></td>
+        </tr>
+        <tr>
+          <td>Gopeak connection failed</td>
+          <td>Ensure <code>GODOT_PATH</code> points to a running Godot instance and Node.js 18+ is installed</td>
+        </tr>
+        <tr>
+          <td>Windows Python path wrong</td>
+          <td>Use <code>.venv/Scripts/python.exe</code> instead of <code>.venv/bin/python</code> in your MCP config</td>
+        </tr>
+        <tr>
+          <td>Permission denied on install.sh</td>
+          <td>Run <code>chmod +x install/install.sh</code> before executing</td>
+        </tr>
+        <tr>
+          <td>gopeak-godot-mcp/ is empty</td>
+          <td>Run <code>git submodule update --init</code> to fetch the submodule content</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Footer -->
+  <section>
+    <h2>License</h2>
+    <p>MIT — see <a href="https://github.com/SufficientDaikon/godot-kit/blob/main/LICENSE">LICENSE</a> for details.</p>
+    <p style="margin-top: 24px; color: var(--text-secondary); font-size: 14px;">
+      Built with care for the Godot community.
+      <a href="https://github.com/SufficientDaikon/godot-kit">GitHub</a>
+    </p>
+  </section>
+
+</main>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-powershell.min.js"></script>
+<script>
+// Theme toggle
+const toggle = document.getElementById('themeToggle');
+const html = document.documentElement;
+const saved = localStorage.getItem('godot-kit-theme');
+if (saved) html.setAttribute('data-theme', saved);
+
+toggle.addEventListener('click', () => {
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('godot-kit-theme', next);
+});
+
+// Mobile menu
+const menuBtn = document.getElementById('menuBtn');
+const sidebar = document.getElementById('sidebar');
+menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.addEventListener('click', (e) => {
+  if (!sidebar.contains(e.target) && e.target !== menuBtn) {
+    sidebar.classList.remove('open');
+  }
+});
+
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    btn.closest('.tab-container').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.closest('.tab-container').querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+  });
+});
+
+// Copy buttons for code blocks
+document.querySelectorAll('pre').forEach(pre => {
+  const btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  btn.addEventListener('click', () => {
+    const code = pre.querySelector('code');
+    navigator.clipboard.writeText(code.textContent).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  });
+  pre.appendChild(btn);
+});
+
+// Copy buttons for prompt cards
+document.querySelectorAll('.copy-prompt-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = document.getElementById(btn.dataset.target);
+    navigator.clipboard.writeText(target.textContent.trim()).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  });
+});
+
+// Active nav tracking
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      document.querySelectorAll('.sidebar nav a').forEach(a => a.classList.remove('active'));
+      const link = document.querySelector('.sidebar nav a[href="#' + entry.target.id + '"]');
+      if (link) link.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -80% 0px' });
+
+document.querySelectorAll('section[id]').forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>

@@ -1,0 +1,11 @@
+name: godot-genre-roguelike
+version: 1.0.0
+description: "Expert blueprint for roguelikes including procedural generation, permadeath with meta-progression, run state separation, seeded RNG, and loot/relic systems. Use for dungeon crawlers, action roguelikes, or roguelites."
+author: ""
+license: MIT
+platforms: [claude-code, copilot-cli, cursor, windsurf, antigravity]
+tags: ["godot", "game-dev", "gdscript", "roguelike", "procedural-generation"]
+triggers:
+  keywords: ["roguelike", "roguelite", "procedural generation", "permadeath", "meta progression", "seeded RNG", "relic system", "run state", "dungeon crawler", "loot system"]
+  patterns: ["roguelike game", "procedural level", "dungeon generation"]
+priority: P2

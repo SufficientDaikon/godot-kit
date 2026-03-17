@@ -1,0 +1,11 @@
+name: godot-particles
+version: 1.0.0
+description: "Expert blueprint for GPU particle systems using GPUParticles2D/3D, ParticleProcessMaterial, gradients, sub-emitters, and custom shaders. Use when creating VFX, environmental effects, or visual feedback."
+author: ""
+license: MIT
+platforms: [claude-code, copilot-cli, cursor, windsurf, antigravity]
+tags: ["godot", "game-dev", "gdscript", "particles", "vfx", "gpu"]
+triggers:
+  keywords: ["GPUParticles2D", "GPUParticles3D", "ParticleProcessMaterial", "emission_shape", "color_ramp", "sub_emitter", "one_shot", "VFX", "particle", "explosion", "weather", "trail"]
+  patterns: ["particle system", "visual effect", "gpu particles"]
+priority: P2

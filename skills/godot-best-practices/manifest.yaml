@@ -1,0 +1,11 @@
+name: godot-best-practices
+version: 1.0.0
+description: "Guide AI agents through Godot 4.x GDScript coding best practices including scene organization, signals, resources, state machines, and performance optimization. Use when generating GDScript code, creating Godot scenes, designing game architecture, or asking about Godot patterns and standards."
+author: ""
+license: MIT
+platforms: [claude-code, copilot-cli, cursor, windsurf, antigravity]
+tags: ["godot", "game-dev", "gdscript", "best-practices", "scene-organization", "signals"]
+triggers:
+  keywords: ["godot", "gdscript", "scene organization", "signals", "resources", "state machine", "object pooling", "save system", "autoload", "export", "type hints", "node structure"]
+  patterns: ["godot best practice", "gdscript convention", "scene tree", "project structure"]
+priority: P2

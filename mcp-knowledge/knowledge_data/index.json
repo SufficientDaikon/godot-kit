@@ -1,0 +1,161 @@
+{
+  "entries": [
+    {
+      "id": 1,
+      "title": "KEconomy — Centralized Currency Autoload Pattern",
+      "entry_type": "pattern",
+      "tags": [
+        "godot",
+        "gdscript",
+        "economy",
+        "autoload",
+        "currency",
+        "kore",
+        "singleton"
+      ],
+      "source": "res://addons/kore/modules/economy/k_economy.gd",
+      "summary": "Centralized gold management autoload with spend/earn/interest API, replacing scattered GameData.Gold mutations.",
+      "content": "## Pattern: Centralized Currency Management via Autoload\n\nReplace all scattered `GameData.Gold += / -=` with a single autoload (`KEconomy`) that wraps every mutation with validation, signals, and event emission.\n\n### API\n```gdscript\nKEconomy.can_spend(amount: int) -> bool\nKEconomy.spend(amount: int, reason: StringName) -> bool   # returns false if insufficient\nKEconomy.earn(amount: int, reason: StringName) -> void\nKEconomy.apply_interest() -> int                           # returns interest earned\nKEconomy.get_balance() -> int\n```\n\n### Integration Pattern (with fallback)\n```gdscript\n# In any script that mutates gold:\nif Engine.has_singleton(\"KEconomy\") or get_node_or_null(\"/root/KEconomy\"):\n    KEconomy.spend(cost, &\"turret_build\")\nelse:\n    GameData.Gold -= cost  # legacy fallback\n```\n\n### Why\n- Single choke-point for balance validation → no negative gold\n- Signal `gold_changed(new_amount, delta, reason)` for UI binding\n- Kore EventBus emission for analytics/debugging\n- Interest formula: `roundi(Gold * interest)` — returns 0 when interest is 0 (fixes a bug where `max(1, interest)` always gave +1)",
+      "created_at": "2026-02-22T14:02:38.355707+00:00"
+    },
+    {
+      "id": 2,
+      "title": "KUpgrades — Centralized Upgrade Rolling & Stacking",
+      "entry_type": "pattern",
+      "tags": [
+        "godot",
+        "gdscript",
+        "upgrades",
+        "rarity",
+        "autoload",
+        "kore",
+        "roguelike"
+      ],
+      "source": "res://addons/kore/modules/upgrades/k_upgrades.gd",
+      "summary": "Centralized upgrade system autoload handling roll, pick, reroll with rarity weights and stack modes.",
+      "content": "## Pattern: Centralized Upgrade System via Autoload\n\nMove all upgrade rolling, rarity selection, and application logic out of UpgradeUI into a dedicated `KUpgrades` autoload. UpgradeUI becomes pure display.\n\n### API\n```gdscript\nKUpgrades.roll(count: int = 3) -> Array[Dictionary]   # returns [{node, name, rarity}]\nKUpgrades.pick(index: int) -> void                     # applies upgrade to turret\nKUpgrades.reroll() -> bool                             # spends gold, re-rolls offers\nKUpgrades.get_offers() -> Array[Dictionary]\nKUpgrades.set_stack_mode(mode: StringName) -> void      # &\"PER_TURRET\" or &\"OMEGA\"\nKUpgrades.get_reroll_cost() -> int\nKUpgrades.reset() -> void                              # call at start of upgrade phase\n```\n\n### Rarity Weights\n- Common: 60%, Rare: 30%, Mythic: 10%\n- Containers preloaded as children in _ready()\n\n### Reroll Cost\n- Starts at base cost, doubles each reroll\n- Resets on `reset()` call\n\n### Display Layer Pattern\n```gdscript\n# In UpgradeUI._ready():\nKUpgrades.reset()\nvar offers := KUpgrades.roll(3)\n_refresh_display(offers)\n\n# On pick button:\nKUpgrades.pick(index)\n# UI just emits signal to SceneHandler\n```",
+      "created_at": "2026-02-22T14:07:05.086606+00:00"
+    },
+    {
+      "id": 3,
+      "title": "KRoundFlow — Between-Round State Machine",
+      "entry_type": "pattern",
+      "tags": [
+        "godot",
+        "gdscript",
+        "state-machine",
+        "round-flow",
+        "autoload",
+        "kore",
+        "game-loop"
+      ],
+      "source": "res://addons/kore/modules/flow/k_round_flow.gd",
+      "summary": "Between-round state machine autoload managing BUILDING→WAVE→UPGRADE→LEVEL_SELECT cycle.",
+      "content": "## Pattern: Round Flow State Machine via Autoload\n\nReplace manual `upgradeCount` tracking in SceneHandler with a proper state machine autoload.\n\n### States\nMENU → BUILDING → WAVE → INTERMISSION → UPGRADE → LEVEL_SELECT → BUILDING (loop)\n\n### API\n```gdscript\nKRoundFlow.start_building()      # MENU/LEVEL_SELECT → BUILDING\nKRoundFlow.start_wave()          # BUILDING → WAVE\nKRoundFlow.end_wave()            # WAVE → INTERMISSION (also applies interest via KEconomy)\nKRoundFlow.enter_upgrade(gates)  # INTERMISSION → UPGRADE (sets upgrade gate count)\nKRoundFlow.advance_upgrade()     # decrements upgrade gate; returns false when gates exhausted\nKRoundFlow.pick_level()          # UPGRADE → LEVEL_SELECT\nKRoundFlow.reset_to_menu()       # → MENU\nKRoundFlow.get_state()           # returns current StringName\n```\n\n### Signal\n```gdscript\nsignal phase_changed(from_phase: StringName, to_phase: StringName)\n```\n\n### Integration\n```gdscript\n# SceneHandler.on_new_game_pressed:\nKRoundFlow.start_building()\n\n# SceneHandler.on_upgrade_pressed:\nif not KRoundFlow.advance_upgrade():\n    # all gates done → show level select\n```",
+      "created_at": "2026-02-22T14:07:07.481455+00:00"
+    },
+    {
+      "id": 4,
+      "title": "Godot 4.3 Type Inference — Explicit Types for load().instantiate()",
+      "entry_type": "fix",
+      "tags": [
+        "godot",
+        "gdscript",
+        "type-inference",
+        "strict-typing",
+        "4.3",
+        "parse-error"
+      ],
+      "source": "Godot 4.3 strict typing",
+      "summary": "Fix Cannot infer type errors by using explicit type annotation instead of := with load().instantiate() and Variant returns.",
+      "content": "## Godot 4.3 Type Inference Fix\n\nGodot 4.3 strict typing mode cannot infer types from `load().instantiate()` or method returns on Variant-typed objects.\n\n### Problem\n```gdscript\nvar scene := load(path).instantiate()  # Parse Error: Cannot infer type\nvar nodes := kore.registered_nodes()   # Same error when return type is Variant\n```\n\n### Solution\nUse explicit type annotation instead of `:=`:\n```gdscript\nvar scene: Node = load(path).instantiate()\nvar nodes: Array = kore.registered_nodes()\n```\n\n### Affected patterns\n- `load(path).instantiate()` → explicitly type as `Node`\n- Autoload method calls returning Variant → explicitly type\n- `get_node_or_null()` chains → explicitly type\n\n### Example files fixed\n- kore_debug.gd:203 — `var nodes: Array = ...`\n- scene_manager.gd:20,30 — `var scene: Node = ...`, `var overlay: Node = ...`\n- object_pool.gd:28 — `var node: Node = ...`\n- SceneHandler.gd:56 — `var gameScene: Node = ...`",
+      "created_at": "2026-02-22T14:07:22.572836+00:00"
+    },
+    {
+      "id": 5,
+      "title": "Kscript GDScript ## doc comment conventions",
+      "entry_type": "pattern",
+      "tags": [
+        "kscript",
+        "docs",
+        "gdscript"
+      ],
+      "source": "",
+      "summary": "Standardize on Godot's `##` comments placed directly above functions/vars/signals. Class-level description at file top, no blank line between `##` and symbol. Use simple prose, explain parameters using `[param name]` notation, include code ",
+      "content": "Standardize on Godot's `##` comments placed directly above functions/vars/signals. Class-level description at file top, no blank line between `##` and symbol. Use simple prose, explain parameters using `[param name]` notation, include code examples in `[codeblock]` tags. Ensures tooltips and Help→Class Reference show API docs.",
+      "created_at": "2026-02-27T04:44:01.541266+00:00"
+    },
+    {
+      "id": 6,
+      "title": "Kscript in-editor searchable API dock",
+      "entry_type": "pattern",
+      "tags": [
+        "kscript",
+        "editor",
+        "api"
+      ],
+      "source": "",
+      "summary": "KDocs dock implemented as an `@tool` Control with hard-coded `API_DATA` dictionary. Provides search/filter UI, module filter, and detail panel. Registered via plugin.gd to DOCK_SLOT_RIGHT_UL. Populate descriptions from in-script `##` commen",
+      "content": "KDocs dock implemented as an `@tool` Control with hard-coded `API_DATA` dictionary. Provides search/filter UI, module filter, and detail panel. Registered via plugin.gd to DOCK_SLOT_RIGHT_UL. Populate descriptions from in-script `##` comments for consistency.",
+      "created_at": "2026-02-27T04:44:24.465784+00:00"
+    },
+    {
+      "id": 7,
+      "title": "Kscript HTML diff-card explainer pattern",
+      "entry_type": "pattern",
+      "tags": [
+        "kscript",
+        "website",
+        "explanation"
+      ],
+      "source": "",
+      "summary": "A minimal single-page React+Vite site showing before/after code diffs in two-column `.diff-card` elements with styled `.old`/`.new` backgrounds. Sections correspond to subsystems; includes sticky header with anchor links and footer. Used to",
+      "content": "A minimal single-page React+Vite site showing before/after code diffs in two-column `.diff-card` elements with styled `.old`/`.new` backgrounds. Sections correspond to subsystems; includes sticky header with anchor links and footer. Used to visually explain framework changes.",
+      "created_at": "2026-02-27T04:44:45.018786+00:00"
+    },
+    {
+      "id": 8,
+      "title": "Kscript addon README template",
+      "entry_type": "pattern",
+      "tags": [
+        "kscript",
+        "readme",
+        "template"
+      ],
+      "source": "",
+      "summary": "Four-section README pattern: Autoloads list, Quick example, How to add a new module, Save format description. Under 80 lines, no deep headers, avoid API duplication. Provides onboarding reference for Kore addon.",
+      "content": "Four-section README pattern: Autoloads list, Quick example, How to add a new module, Save format description. Under 80 lines, no deep headers, avoid API duplication. Provides onboarding reference for Kore addon.",
+      "created_at": "2026-02-27T04:45:05.083633+00:00"
+    },
+    {
+      "id": 9,
+      "title": "Test Runner Pattern: run() -> bool",
+      "entry_type": "rule",
+      "tags": [
+        "testing",
+        "gdscript",
+        "test-runner",
+        "convention"
+      ],
+      "source": "tests/run_tests.gd",
+      "summary": "Tests use run() -> bool pattern, not _ready()",
+      "content": "Test files must follow this pattern:\n- extends Node\n- func run() -> bool: that runs all assertions and returns _fail_count == 0\n- Register in tests/run_tests.gd via preload(\"res://tests/test_xxx.gd\").new()\n- The test runner (run_tests.gd) creates nodes, adds to harness, calls t.run(), checks bool\n- Do NOT use _ready() for test execution — incompatible with the harness",
+      "created_at": "2026-02-28T21:02:10.974576+00:00"
+    },
+    {
+      "id": 10,
+      "title": "Audit Fix Summary - All Phases Complete",
+      "entry_type": "note",
+      "tags": [
+        "audit",
+        "fixes",
+        "comprehensive",
+        "phases"
+      ],
+      "source": "audit-fix-2025",
+      "summary": "9-phase audit fix covering CI, bugs, config, data, quality, tooling, docs, tests, kore",
+      "content": "Comprehensive audit findings fixed in one pass:\nPHASE 1 - CI: Fixed ci.yml (removed || true, correct Godot URL, Windows Desktop target, v4 actions, smoke test)\nPHASE 2 - Bugs: Enemy A* caching (0.25s interval), TurretClass null guard before add_child, Analytics dead code, AttackClass seeded RNG, damage_numbers null scene guard, save_manager path validation\nPHASE 3 - Config: project.godot LogRedirect * prefix, user:// log path\nPHASE 4 - Data: EnemyData typed dict, TurretData upgrades_changed signal\nPHASE 5 - Quality: GameScene dead vars + typing, SceneHandler stubs, Ground.gd typo + off-by-one\nPHASE 6 - Tooling: .flake8, install_hooks.ps1, comment_prints.ps1 rewrite\nPHASE 7 - Docs: README + CONTRIBUTING.md\nPHASE 8 - Tests: test_economy, test_run_state, test_round_flow (run()->bool pattern)\nPHASE 9 - Kore: kore.tap updated with lens/sieve/pouch/sweep, sniper_mode.tres fixed",
+      "created_at": "2026-02-28T21:02:25.019361+00:00"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+*.egg
+
+# Node
+node_modules/
+package-lock.json
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+
+# Editors
+.vscode/settings.json
+.idea/
+*.sublime-workspace
+
+# Godot
+.godot/
+*.import
+export_presets.cfg
+
+# Misc
+.rag/
+*.log

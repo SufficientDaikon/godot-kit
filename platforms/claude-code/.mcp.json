@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "gopeak": {
+      "command": "npx",
+      "args": ["-y", "gopeak"],
+      "env": {
+        "GODOT_PATH": "/path/to/godot",
+        "GOPEAK_TOOL_PROFILE": "compact"
+      }
+    },
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@latest"]
+    },
+    "godot-asset-library": {
+      "command": ".venv/bin/python",
+      "args": [".vscode/mcp-servers/asset_library_server.py"]
+    },
+    "kscript-knowledge": {
+      "command": ".venv/bin/python",
+      "args": [".vscode/mcp-servers/knowledge_server.py"]
+    },
+    "editor-logs": {
+      "command": ".venv/bin/python",
+      "args": [".vscode/mcp-servers/log_server.py"]
+    }
+  }
+}

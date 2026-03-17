@@ -1,0 +1,11 @@
+name: godot-gdscript-mastery
+version: 1.0.0
+description: "Expert GDScript best practices including static typing, signal architecture, unique node access, script structure, and performance patterns. Use for code review, refactoring, or establishing project standards."
+author: ""
+license: MIT
+platforms: [claude-code, copilot-cli, cursor, windsurf, antigravity]
+tags: ["godot", "game-dev", "gdscript", "static-typing", "code-quality"]
+triggers:
+  keywords: ["static typing", "signal architecture", "unique nodes", "@onready", "class_name", "signal up call down", "gdscript style", "code review", "refactoring"]
+  patterns: ["gdscript mastery", "type annotation", "signal_up_call_down", "%NodeName"]
+priority: P2
